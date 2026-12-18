@@ -1,5 +1,5 @@
 def main():
-    print("Hello from cat-desktop-assistant!")
+    print("The cat is purring!")
 
 
 if __name__ == "__main__":
