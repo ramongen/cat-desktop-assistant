@@ -1,6 +1,7 @@
 import sys
 from PySide6.QtWidgets import QApplication, QWidget, QMainWindow, QVBoxLayout
 from PySide6.QtCore import Qt
+from cat import Cat
 
 class MainWindow(QMainWindow):
 
@@ -13,13 +14,11 @@ class MainWindow(QMainWindow):
         self.setWindowTitle("The purring assistant")
         self.resize(200, 200)
 
-        square = QWidget()
-        square.setFixedSize(100, 100)
-        square.setStyleSheet("background-color: red;")
+        cat = Cat()
 
         container = QWidget()
         layout = QVBoxLayout(container)
-        layout.addWidget(square, alignment=Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(cat, alignment=Qt.AlignmentFlag.AlignCenter)
         self.setCentralWidget(container)
 
 app = QApplication()
