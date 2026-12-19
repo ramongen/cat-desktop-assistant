@@ -1,9 +1,10 @@
-import random
+import random, math
 from enum import Enum
-from PySide6.QtCore import QObject, QTimer
+from PySide6.QtCore import QObject, QTimer, QPropertyAnimation, QPoint
 
 TIMER_STEPS = 16 # ms
 DECISION_TIME = 5000 # ms
+WALK_SPEED = 3 # px / step
 
 class State(Enum):
     IDLE = 1
@@ -26,6 +27,9 @@ class Behavior(QObject):
         self.timer.start(TIMER_STEPS)
 
     def tick(self):
+        if (self.state == State.WALKING):
+            self.step()
+
         self.waitTime += TIMER_STEPS
         if self.waitTime >= DECISION_TIME:
             if self.state == State.IDLE:
@@ -51,4 +55,15 @@ class Behavior(QObject):
 
     def walk(self):
         print("Started walking")
+        area = self.window.screen().availableGeometry()
+        w, h = area.width(), area.height()
+
+        x = random.randint(1, w)
+        y = random.randint(1, h)
+
+        self.anim = QPropertyAnimation(self.window, b"pos")
+        self.anim.setDuration(2000)
+        self.anim.setEndValue(QPoint(x, y))
+        self.anim.start()
+
         self.state = State.IDLE
