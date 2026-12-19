@@ -27,30 +27,28 @@ class Behavior(QObject):
 
     def tick(self):
         self.waitTime += TIMER_STEPS
-
         if self.waitTime >= DECISION_TIME:
-
-            # Only if no action is currently running
             if self.state == State.IDLE:
                 num = random.random()
                 if num < 0.25:
+                    num = random.randint(2, len(State))
+                    self.state = State(num)
                     self.update()
                 else:
                     print("Wait time over, no state change")
-
             self.waitTime = 0
 
     def update(self):
-        num = random.randint(2, len(State))
-        self.state = State(num)
-
         match self.state:
             case State.WALKING:
-                print("Cat is walking")
+                self.walk()
             case State.PURRING:
                 print("Cat is purring")
+                self.state = State.IDLE
             case State.SLEEPING:
                 print("Cat is sleeping")
+                self.state = State.IDLE
 
-        self.state = State.IDLE # Temporary
-
+    def walk(self):
+        print("Started walking")
+        self.state = State.IDLE
