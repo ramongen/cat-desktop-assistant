@@ -14,9 +14,11 @@ class State(Enum):
 
 class Behavior(QObject):
     
-    def __init__(self, window):
+    def __init__(self, window, cat):
         super().__init__(window)
         self.window = window
+        self.cat = cat
+        self.anim = None
 
         self.state = State.IDLE
         self.waitTime = 0
@@ -34,7 +36,7 @@ class Behavior(QObject):
         if self.waitTime >= DECISION_TIME:
             if self.state == State.IDLE:
                 num = random.random()
-                if num < 0.25:
+                if num < 0.4:
                     num = random.randint(2, len(State))
                     self.state = State(num)
                     self.update()
@@ -56,14 +58,26 @@ class Behavior(QObject):
     def walk(self):
         print("Started walking")
         area = self.window.screen().availableGeometry()
-        w, h = area.width(), area.height()
 
-        x = random.randint(1, w)
-        y = random.randint(1, h)
+        # keep the whole window on screen
+        x = random.randint(area.left(), area.right() - self.window.width())
+        y = random.randint(area.top(), area.bottom() - self.window.height())
+
+        start = self.window.pos()
+        distance = math.hypot(x - start.x(), y - start.y())
+
+        # look where it's going and play the walk cycle
+        self.cat.set_facing_left(x < start.x())
+        self.cat.set_animation("walk")
+
+        if self.anim:
+            self.anim.stop()
 
         self.anim = QPropertyAnimation(self.window, b"pos")
-        self.anim.setDuration(2000)
+        # same speed for every distance: WALK_SPEED px every TIMER_STEPS ms
+        self.anim.setDuration(int(distance / WALK_SPEED * TIMER_STEPS))
         self.anim.setEndValue(QPoint(x, y))
+        self.anim.finished.connect(lambda: self.cat.set_animation("idle"))
         self.anim.start()
 
         self.state = State.IDLE

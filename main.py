@@ -19,14 +19,14 @@ class MainWindow(QMainWindow):
         self.setWindowTitle("The purring assistant")
         self.resize(200, 200)
 
-        cat = Cat()
+        self.cat = Cat()
 
         container = QWidget()
         layout = QVBoxLayout(container)
-        layout.addWidget(cat, alignment=Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(self.cat, alignment=Qt.AlignmentFlag.AlignCenter)
         self.setCentralWidget(container)
 
-        behavior = Behavior(self)
+        self.behavior = Behavior(self, self.cat)
 
 
 app = QApplication()
