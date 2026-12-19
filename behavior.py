@@ -1,8 +1,15 @@
 import random
+from enum import Enum
 from PySide6.QtCore import QObject, QTimer
 
 TIMER_STEPS = 16 # ms
 DECISION_TIME = 5000 # ms
+
+class State(Enum):
+    IDLE = 1
+    WALKING = 2
+    PURRING = 3
+    SLEEPING = 4
 
 class Behavior(QObject):
     
@@ -10,7 +17,7 @@ class Behavior(QObject):
         super().__init__(window)
         self.window = window
 
-        self.state = None
+        self.state = State.IDLE
         self.waitTime = 0
 
         # Timer setup
@@ -22,11 +29,28 @@ class Behavior(QObject):
         self.waitTime += TIMER_STEPS
 
         if self.waitTime >= DECISION_TIME:
-            num = random.random()
-            if num <= 0.5:
-                print("< 0.5")
-            else:
-                print("> 0.5")
+
+            # Only if no action is currently running
+            if self.state == State.IDLE:
+                num = random.random()
+                if num < 0.25:
+                    self.update()
+                else:
+                    print("Wait time over, no state change")
 
             self.waitTime = 0
+
+    def update(self):
+        num = random.randint(2, len(State))
+        self.state = State(num)
+
+        match self.state:
+            case State.WALKING:
+                print("Cat is walking")
+            case State.PURRING:
+                print("Cat is purring")
+            case State.SLEEPING:
+                print("Cat is sleeping")
+
+        self.state = State.IDLE # Temporary
 
